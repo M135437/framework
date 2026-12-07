@@ -3,9 +3,10 @@ import { delegateEvents } from './events.js';
 import { createStore } from './state.js';
 import { loadState, saveState } from './storage.js';
 
-export function createApp({ initialState, view, storageKey }) {
+export function createApp({ initialState, view, storageKey, router }) {
     const shouldPersist = storageKey !== undefined;
-    const startingState = shouldPersist ? loadState(storageKey, initialState) : initialState;
+    const persistedState = shouldPersist ? loadState(storageKey, initialState) : initialState;
+    const startingState = router ? router.getStateFromUrl(persistedState) : persistedState;
     const store = createStore(startingState);
 
     if (shouldPersist) {
@@ -23,16 +24,32 @@ export function createApp({ initialState, view, storageKey }) {
     function mount(root) {
         unmount();
 
-        function render() {
-            replaceContent(root, view(store.getState(), store.setState));
+        const currentState = store.getState();
+
+        function render(state) {
+            replaceContent(root, view(state, store.setState));
         }
 
-        render();
+        render(currentState);
+
         const removeEventListeners = delegateEvents(root);
-        const unsubscribe = store.subscribe(render);
+        const unsubscribeRender = store.subscribe(render);
+        const unsubscribeRouter = router
+            ? store.subscribe(router.syncStateToUrl)
+            : () => {};
+
+        if (router) {
+            router.syncStateToUrl(currentState);
+        }
+
+        // listen back & forward events from the browser
+        const unlistenPopstate = router ? setupPopstateListener(store) : () => {};
+
         dispose = () => {
-            unsubscribe();
+            unsubscribeRender();
+            unsubscribeRouter();
             removeEventListeners();
+            unlistenPopstate();
             clear(root);
         };
     }
@@ -44,4 +61,19 @@ export function createApp({ initialState, view, storageKey }) {
     }
 
     return { store, mount, unmount };
+}
+
+// set up listener for browser popstate events (back & forward buttons)
+function setupPopstateListener(store) {
+    function handlePopstate(event) {
+        if (event.state !== null) {
+            store.setState(event.state);
+        }
+    }
+
+    window.addEventListener('popstate', handlePopstate);
+
+    return () => {
+        window.removeEventListener('popstate', handlePopstate);
+    };
 }
