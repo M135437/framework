@@ -103,9 +103,27 @@
         });
       }
 
+        // helper function to validate inputField numbers
+        function validateCount(inputField) {
+          const count = Number(inputField.value);
+
+          if (
+            inputField.value.trim() === '' ||
+            !Number.isInteger(count) ||
+            count < 0
+          ) {
+            alert('Please enter a valid non-negative integer.');
+            inputField.focus();
+            return null;
+          }
+
+          return count;
+      }
+
         // button "Measure populate" - measure time between emtpy list and filled list (controlled by showList: false -> showList: true)
       async function runPopulate(inputField, setState) {
-        const count = Number(inputField.value);
+        const count = validateCount(inputField);
+        if (count === null) return;
 
         setState((state) => ({
           ...state,
@@ -123,7 +141,9 @@
 
         // button "Measure full re-render" - measure full render (store update) after list is already visible
       async function runRerender(inputField, setState) {
-        const count = Number(inputField.value);
+        const count = validateCount(inputField);
+        if (count === null) return;
+        
         const start = performance.now();
         setState((state) => ({
           ...state,
@@ -182,6 +202,7 @@
         setAttribute(inputField, 'value', String(state.count));
         setAttribute(inputField, 'min', '0');
         setAttribute(inputField, 'step', '1');
+        setAttribute(inputField, 'onInput', "this.value = this.value.replace(/[^0-9]/g, '')")
 
         const populate = createElement('button');
         setAttribute(populate, 'type', 'button');
