@@ -120,11 +120,19 @@
           return count;
       }
 
+        // prevent two different measurements from running synchronously (race condition error prone - e.g one empties list while another is processing)
+        let measurementAlreadyRunning = false;
+
         // button "Measure populate" - measure time between emtpy list and filled list (controlled by showList: false -> showList: true)
       async function runPopulate(inputField, setState) {
+        if (measurementAlreadyRunning) return;
+
         const count = validateCount(inputField);
         if (count === null) return;
 
+        measurementAlreadyRunning = true;
+
+        try {
         setState((state) => ({
           ...state,
           count,
@@ -137,13 +145,21 @@
         setState((state) => ({ ...state, showList: true }));
         const syncMs = performance.now() - start;
         await saveResult('populate', start, syncMs, setState);
+        } finally {
+        measurementAlreadyRunning = false;
+        }
       }
 
         // button "Measure full re-render" - measure full render (store update) after list is already visible
       async function runRerender(inputField, setState) {
+        if (measurementAlreadyRunning) return;
+
         const count = validateCount(inputField);
         if (count === null) return;
-        
+
+        measurementAlreadyRunning = true;
+
+        try {
         const start = performance.now();
         setState((state) => ({
           ...state,
@@ -153,6 +169,9 @@
         }));
         const syncMs = performance.now() - start;
         await saveResult('rerender', start, syncMs, setState);
+      } finally {
+        measurementAlreadyRunning = false;
+      }
       }
 
         // helper for function view
@@ -203,6 +222,7 @@
         setAttribute(inputField, 'min', '0');
         setAttribute(inputField, 'step', '1');
         setAttribute(inputField, 'onInput', "this.value = this.value.replace(/[^0-9]/g, '')")
+
 
         const populate = createElement('button');
         setAttribute(populate, 'type', 'button');
