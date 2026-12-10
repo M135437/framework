@@ -1,8 +1,7 @@
-import { withEvents
- } from "./events";
- import { append, createText, createElement, setAttribute} from "./dom";
+import { withEvents} from "./events.js";
+ import { append, createText, createElement, setAttribute} from "./dom.js";
 
- export function h (tagName,...children) {
+ export function weaver (tagName,...children) {
     const element = createElement (tagName);
 let props = {};
 let childNodes = children;
@@ -14,9 +13,19 @@ if (
     props = children[0];
     childNodes = children.slice(1);
 }
+const handlers = {};
 for (const [name, value] of Object.entries(props)) {
+     if (typeof value === 'function') {
+
+// save this handler
+
+    handlers[name]=value;
+    } else{
     setAttribute(element, name, value);
+   
 }
+}
+ withEvents(element, handlers);
     for (const child of childNodes) {
         if(child instanceof Node) 
             {append(element, child);
