@@ -9,7 +9,12 @@ A custom minimal framework serving as frontend building interface.
 - Persistence listens to store updates independently from rendering and allows to persist state in browser
 - After mounting, router synchronization and browser `popstate` handling keep optional URL state connected to the application store
 - `mount(root)` first always cleans up an existing mount, while `unmount()` removes subscriptions and listeners and clears the root
-- The design favors a small explicit data flow over hidden reactivity with the following flow: state change → subscribers → render → URL/storage synchronization
+- The design favours a small explicit data flow over hidden reactivity with the following flow: state change → subscribers → render → URL/storage synchronization
+
+### Requirements
+- A modern browser with support for JavaScript ES modules and DOM APIs
+- Node.js and npm for installing dependencies and working with the repository
+- JavaScript modules must be served over HTTP(S); opening `index.html` directly with a `file://` URL may not work
 
 ### State
 State is kept in browser's localStorage origin (mix of http/https, domain, port if applied)
@@ -40,10 +45,8 @@ State is kept in browser's localStorage origin (mix of http/https, domain, port 
 - createRouter takes in an object (array not handled) that can be empty or contains params for URL config
 - Uses URLSearchParams() inbuilt object type to follow URL encoding (example ('name', 'John Doe') gets encoded to 'name=John+Doe', adds '&' between parameters and adds parameters in key value pairs, '?' needs to be added manually in front of the param query).
 
-### Requirements
-- A modern browser with support for JavaScript ES modules and DOM APIs
-- Node.js and npm for installing dependencies and working with the repository
-- JavaScript modules must be served over HTTP(S); opening `index.html` directly with a `file://` URL may not work
+### HTTP requests
+- The HTTP example below uses an axios wrapper, but `framework/src/webClient.js` is not currently present in this repository.
 
 ### Installation instructions
 
@@ -68,61 +71,99 @@ See for section Getting Started for initial aid on how to import the required fr
 
 ### Getting Started in a flash
 
-#### Set up folder structure for your frontend and implement our framework
-On a storage drive reachable to both your JavaScript frontend application and our framework, create a folder.
-Example To-Do app in an adjacent folder:
-```bash
-mkdir todoapp
-cd todoapp
-code index.html
-mkdir src
-```
-Connect your app to our framework
-```bash
-code todoapp.js
-```
-```javascript
-import { createApp, withEvents } from '../../framework/src/index.js';
-```
-Adjust the relative import path if the application entry file is in another folder.
+Create `example/getting-started.html` with the following content:
 
-#### Initiate your app
-```bash
-code todoapp.js
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting started</title>
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module">
+        import { createApp } from '../framework/src/app.js';
+        import { append, createElement, createText } from '../framework/src/dom.js';
+
+        function view(state) {
+            const root = createElement('div');
+            const heading = createElement('h1');
+            const message = createElement('div');
+            append(heading, createText(state.title));
+            append(message, createText(state.message));
+            append(root, heading);
+            append(root, message);
+            return root;
+        }
+
+        const app = createApp({
+            initialState: { title: 'Hello!', message: 'My first app' },
+            view
+        });
+        app.mount(document.getElementById('app'));
+    </script>
+</body>
+</html>
 ```
-Start with configuring your application by feeding createApp function minimally two parameters:
-- initialState and
-- view,
-Optionally also include either or both of the following parameters:
-- storageKey and
-- router.
-```javascript
-const myToDoApp = createApp({
-    initialState: {
-        // initialState contents, such as filters, default values etc
-        // typically, you might include an example task:
-        // tasks: [
-            {id: 1, text: 'Receive congratulations upon your arrival', done: true}
-        ]
-    },
-    view,
-    storageKey: 'todo-app-data',
-    todoRouter
-})
-```
-If you wish to configure URL pathname routing, please first set up a router with your allowed parameters and feed it in your createApp call, otherwise skip router param when calling createApp.
-```javascript
-// define before calling createApp()
-const todoRouter = createRouter({
-    keys: ['filter','search','language']
-})
-```
+
+Serve the repository root over HTTP and open `/example/getting-started.html` in a browser. Adjust the import paths if you place the HTML file elsewhere. `createApp` requires `initialState` and `view`; `storageKey` and `router` are optional.
+
+
 
 See for further implementation details from this README.md and don't hesitate to contact the authors!
 
-### Best practices
+### Examples and (best) practices
 
 - stub placeholder, needs update and input
+
+#### HTTP request example
+
+The following example displays a random todo after making a request. Save it as `example/random-todo.html`, install dependencies with `npm install`, and serve the repository root over HTTP. To keep the example short, we have omitted try...catch error handling, although its use is recommended.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web client example</title>
+</head>
+<body>
+    <h1>Random todo</h1>
+    <div id="app"></div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "axios": "../node_modules/axios/dist/esm/axios.js"
+            }
+        }
+    </script>
+    <script type="module">
+        import { createApp } from '../framework/src/app.js';
+        import { append, createElement, createText } from '../framework/src/dom.js';
+        import { webRequest } from '../framework/src/webClient.js';
+
+        function view(state) {
+            const root = createElement('div');
+            append(root, createText(state.message));
+            return root;
+        }
+
+        const app = createApp({
+            initialState: { message: 'Loading...' },
+            view
+        });
+        app.mount(document.getElementById('app'));
+
+        const postResult = await webRequest('GET', 'https://dummyjson.com/todos/random');
+        app.store.setState({ message: `HTTP status: ${postResult.status} - ${postResult.data.todo}` });
+    </script>
+</body>
+</html>
+```
 
 ### Performance
 
