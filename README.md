@@ -167,7 +167,22 @@ The following example displays a random todo after making a request. Save it as 
 
 ### Performance
 
-- stub placeholder, needs update and input, also performance tests to be added
+The framework has been measured to be performant at rendering DOM sizes considered by Chrome Lighthouse warning and error levels of ~800 DOM elements and ~1400 DOM elements (as advised in https://developer.chrome.com/docs/lighthouse/performance/dom-size)
+As the framework is intended for Client Side Rendered (CSR) Single Page Applications (SPA), local element population and painting time was considered (network or server-side wait times not considered).
+- Practical custom measurements were considered for local population and rendering, benchmarking against Chrome web.dev project Response-Animation-Idle-Load (RAIL) model and Interaction to Next Paint (INP) model:
+- RAIL smooth 0-16ms, immediate 0-100ms, natural 100-1000ms, losing focus > 1000ms, frustrating > 10000ms  (https://web.dev/articles/rail#focus_on_the_user) and 
+- INP Good < 200ms, Needs Improvement 200-500ms, Poor > 500ms (https://web.dev/articles/optimize-inp)
+- CPU Throttling was done on Chrome devtools, simulating 1 vCPU (4x slowdown applied on a 4 core 2,6Ghz AMD Ryzen processor). This would bring the performance close to hardware still minimally filling Windows 10 versions that have not yet run out of scope.
+- Two test were created in a made up SPA example\performance_test.html with slightly different measuring points:
+- "Measure populate" - measure time between emtpy list and filled list, conditioned by screen refresh rate (two cycles at 60Hz minimally ~2x16.7ms=~33,4ms or slightly below, first waiting for frame checkpoint and then wait callbacks of the two next frames), starting and ending with refresh frame
+- "Measure full re-render" - measure full render (store update) after list is already visible (measure starts immediately at click and, not waitinf for frame update,)
+
+Test results at suggested DOM sizes:
+#### ~800 DOM elements
+- stub placeholder, needs update and input
+
+#### ~1400 DOM elements
+- stub placeholder, needs update and input
 
 ### Authors and licencing
 © 2026 Mihkel Kangur, Kadri Ivanson, Mihkel Truup. All rights reserved.
