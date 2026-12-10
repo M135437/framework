@@ -178,11 +178,29 @@ As the framework is intended for Client Side Rendered (CSR) Single Page Applicat
 - "Measure full re-render" - measure full render (store update) after list is already visible (measure starts immediately at click and, not waitinf for frame update,)
 
 Test results at suggested DOM sizes:
-#### ~800 DOM elements
+#### Performance at Lighthouse warning level ~800 DOM nodes
 - stub placeholder, needs update and input
 
-#### ~1400 DOM elements
-- stub placeholder, needs update and input
+#### Performance at Lighthouse error level ~1400 DOM nodes
+Average performance across 10 repetitions
+
+| Operation | Statistic | Synchronous render | Through next paint | Row elements | All elements in #app |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Initial mount | Average | 22.2 ms | 95.0 ms | 1,400 | 1,433 |
+|  | Median | 21.75 ms | 90.3 ms |  |  |
+|  | Range (min-max) | 18.8-27.1 ms | 86.2-114.5 ms |  |  |
+| Empty to 1,400 rows | Average | 18.5 ms | 94.1 ms | 1,400 | 1,433 |
+|  | Median | 19.2 ms | 92.55 ms |  |  |
+|  | Range (min-max) | 14.5-20.9 ms | 67.8-135.4 ms |  |  |
+| State-driven full re-render | Average | 23.6 ms | 82.5 ms | 1,400 | 1,433 |
+|  | Median | 20.3 ms | 68.6 ms |  |  |
+|  | Range (min-max) | 16.9-47.4 ms | 64.3-150.9 ms |  |  |
+
+"Measure populate" down-throttled Google Chrome Devtools measured INP values were in range 40-80 ms with an average of 62 ms (= INP Good).
+
+"Measure full re-render" down-throttled Google Chrome Devtools measured INP values were in range 94-144 ms with an average of 126 ms (= INP Good).
+
+RAIL performance was not measured and the included test methods are questionable for comparison, but we can see that render times would correlate with RAIL categories "immediate" and "natural"
 
 ### Authors and licencing
 © 2026 Mihkel Kangur, Kadri Ivanson, Mihkel Truup. All rights reserved.
