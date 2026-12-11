@@ -33,8 +33,14 @@
         });
         app.mount(document.getElementById('app'));
 
+        try {
         const postResult = await webRequest('GET', 'https://dummyjson.com/todos/random');
         app.store.setState({ message: `HTTP status: ${postResult.status} - ${postResult.data.todo}` });
+        } catch (error) {
+            console.error('Request failed:', error)
+
+        app.store.setState({ message: error})
+        }
     </script>
 </body>
 </html>

@@ -48,7 +48,7 @@ try {
             throw new Error(`Request timed out after ${requestTimeout}ms`);
         }
 
-        throw error.message;
+        throw error;
 }
     };
     
