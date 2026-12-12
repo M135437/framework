@@ -22,10 +22,10 @@ export function weaver(tagOrNode, ...children) {
     const handlers = {};
     for (const [name, value] of Object.entries(props)) {
         if (typeof value === 'function') {
-
             // save this handler
-
             handlers[name] = value;
+        } else if (value instanceof Node) {
+            append(element, value);
         } else {
             setAttribute(element, name, value);
 
