@@ -25,14 +25,21 @@ export function weaver(tagOrNode, ...children) {
     const handlers = {};
 
     for (const [name, value] of Object.entries(props)) {
-        if (typeof value === 'function') {
-            // save this handler
+        // custom identificator handling to avoid DOM element properties from getting turned to attributes in final else branch
+        if (name === '$properties') {
+            for (const [property, propertyValue] of Object.entries(value)) {
+                if (!(property in element)) {
+                    throw new Error(`Unknown DOM property: ${property}`);
+                }
+                element[property] = propertyValue;
+            }
+        } else if (typeof value === 'function') {
+            // save function as handler
             handlers[name] = value;
         } else if (value instanceof Node) {
             append(element, value);
         } else {
             setAttribute(element, name, value);
-
         }
     }
 
