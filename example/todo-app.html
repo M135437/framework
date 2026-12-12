@@ -26,11 +26,12 @@
 
         const app = document.getElementById('app');
         delegateEvents(app);
-        app.append(
-            weave('h1', 'Väga tähtis pealkiri'),
+        weave(app,
+            (weave('h1', 'Väga tähtis pealkiri'),
             weave('ul',
                 ToDoRow({ text: 'Tutvu näidisrakendusega', completion: false }),
                 ToDoRow({ text: 'Tee esimene väike samm', completion: true })
+            )
             )
         );
     </script>
