@@ -39,6 +39,11 @@ export function weaver(tagOrNode, ...children) {
     withEvents(element, handlers);
 
     function addChild(child) {
+        // avoid turning null into string & an element out of the string
+        if (child === null) {
+            return;
+        }
+
         if (Array.isArray(child)) {
             for (const nestedChild of child) {
                 addChild(nestedChild);
