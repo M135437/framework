@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <main id="app"></main>
+    <script type="module">
+        import { weaver } from '../framework/src/h.js';
+        import { delegateEvents } from '../framework/src/events.js';
+
+        function ToDoRow({ text, completion }) {
+            const row = weaver('li',
+                weaver('label',
+                    weaver('input', {
+                        type: 'checkbox',
+                        $properties: { checked: completion },
+                    }),
+                    weaver('span', text)
+                ),
+                weaver('button', {
+                    type: 'button',
+                    'aria-label': `Delete ToDo: ${text}`,
+                    click: () => row.remove(),
+                }, 'Kustuta')
+            );
+            return row;
+        }
+
+        const app = document.getElementById('app');
+        delegateEvents(app);
+        app.append(
+            weaver('h1', 'Väga tähtis pealkiri'),
+            weaver('ul',
+                ToDoRow({ text: 'Tutvu näidisrakendusega', completion: false }),
+                ToDoRow({ text: 'Tee esimene väike samm', completion: true })
+            )
+        );
+    </script>
+</body>
+</html>
