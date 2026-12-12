@@ -15,11 +15,15 @@ export function weaver(tagOrNode, ...children) {
     if (
         children[0] !== null &&
         typeof children[0] === 'object' &&
-        !(children[0] instanceof Node)) {
+        !(children[0] instanceof Node) &&
+        !Array.isArray(children[0])
+    ) {
         props = children[0];
         childNodes = children.slice(1);
     }
+
     const handlers = {};
+
     for (const [name, value] of Object.entries(props)) {
         if (typeof value === 'function') {
             // save this handler
@@ -31,14 +35,24 @@ export function weaver(tagOrNode, ...children) {
 
         }
     }
+
     withEvents(element, handlers);
-    for (const child of childNodes) {
-        if (child instanceof Node) {
+
+    function addChild(child) {
+        if (Array.isArray(child)) {
+            for (const nestedChild of child) {
+                addChild(nestedChild);
+            }
+        } else if (child instanceof Node) {
             append(element, child);
         } else {
             append(element, createText(child));
         }
-
     }
+
+    for (const child of childNodes) {
+        addChild(child);
+        }
+
     return element;
 }
