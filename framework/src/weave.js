@@ -1,7 +1,7 @@
 import { withEvents } from "./events.js";
 import { append, createText, createElement, setAttribute } from "./dom.js";
 
-export function weaver(tagOrNode, ...children) {
+export function weave (tagOrNode, ...children) {
     let element;
     if (tagOrNode instanceof Node) {
         element = tagOrNode;
