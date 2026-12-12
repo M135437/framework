@@ -3,19 +3,19 @@
 <body>
     <main id="app"></main>
     <script type="module">
-        import { weaver } from '../framework/src/h.js';
+        import { weave } from '../framework/src/weave.js';
         import { delegateEvents } from '../framework/src/events.js';
 
         function ToDoRow({ text, completion }) {
-            const row = weaver('li',
-                weaver('label',
-                    weaver('input', {
+            const row = weave('li',
+                weave('label',
+                    weave('input', {
                         type: 'checkbox',
                         $properties: { checked: completion },
                     }),
-                    weaver('span', text)
+                    weave('span', text)
                 ),
-                weaver('button', {
+                weave('button', {
                     type: 'button',
                     'aria-label': `Delete ToDo: ${text}`,
                     click: () => row.remove(),
@@ -27,8 +27,8 @@
         const app = document.getElementById('app');
         delegateEvents(app);
         app.append(
-            weaver('h1', 'Väga tähtis pealkiri'),
-            weaver('ul',
+            weave('h1', 'Väga tähtis pealkiri'),
+            weave('ul',
                 ToDoRow({ text: 'Tutvu näidisrakendusega', completion: false }),
                 ToDoRow({ text: 'Tee esimene väike samm', completion: true })
             )
