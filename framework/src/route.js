@@ -61,7 +61,7 @@ export function createRouter(urlConfig = {}) {
         }
 
         function handlePopstate(event) {
-            const stateWithDefaults = { ...(event.state ?? store.getState()) };
+            const stateWithDefaults = { ...store.getState() };
 
             for (const urlKey of urlConfig.keys ?? []) {
                 if (Object.hasOwn(initialState, urlKey)) {
