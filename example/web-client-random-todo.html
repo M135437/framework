@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web client example</title>
+</head>
+<body>
+    <h1>Random todo</h1>
+    <div id="app"></div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "axios": "../node_modules/axios/dist/esm/axios.js"
+            }
+        }
+    </script>
+    <script type="module">
+        import { createApp } from '../framework/src/app.js';
+        import { append, createElement, createText } from '../framework/src/dom.js';
+        import { webRequest } from '../framework/src/webClient.js';
+
+        function view(state) {
+            const root = createElement('div');
+            append(root, createText(state.message));
+            return root;
+        }
+
+        const app = createApp({
+            initialState: { message: 'Loading...' },
+            view
+        });
+        app.mount(document.getElementById('app'));
+
+        try {
+        const postResult = await webRequest('GET', 'https://dummyjson.com/todos/random');
+        app.store.setState({ message: `HTTP status: ${postResult.status} - ${postResult.data.todo}` });
+        } catch (error) {
+            console.error('Request failed:', error)
+
+        app.store.setState({ message: error})
+        }
+    </script>
+</body>
+</html>

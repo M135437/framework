@@ -13,3 +13,5 @@ export { createStore } from './state.js';
 export { webRequest } from './webClient.js';
 export { weave } from './weave.js';
 export { withEvents } from './events.js';
+export { createStore } from './state.js';
+export { webRequest } from './webClient.js';
