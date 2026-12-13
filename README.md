@@ -1,6 +1,6 @@
 ## dot-js<>frontend-framework WEAVE
 A custom minimal framework serving as frontend building interface. WEAVE brings elements together to build components.
-Named after project team lead (ET kangur - EN weaver).
+Named after project team lead (ET kangur - EN weaver. Pun intended).
 
 ### Architecture and design
 - app.js `createApp` is the composition layer:  the store, DOM renderer, optional persistence, optional router, and event delegation get connected
@@ -8,9 +8,12 @@ Named after project team lead (ET kangur - EN weaver).
 - The view receives the current state and the store's `setState` function, and must return a DOM element
 - Every changed state triggers a complete view render into the configured root
 - Persistence listens to store updates independently from rendering and allows to persist state in browser
+
+### Application flow and lifecycle
 - After mounting, router synchronization and browser `popstate` handling keep optional URL state connected to the application store
 - `mount(root)` first always cleans up an existing mount, while `unmount()` removes subscriptions and listeners and clears the root
 - The design favours a small explicit data flow over hidden reactivity with the following flow: state change → subscribers → render → URL/storage synchronization
+
 
 ### Requirements
 - A modern browser with support for JavaScript ES modules and DOM APIs
@@ -60,21 +63,31 @@ State is kept in browser's localStorage origin (mix of http/https, domain, port 
 1. Clone the repository and open it in a terminal:
 
 ```bash
-git clone https://gitea.kood.tech/mihkelkangur/frontend-framework>
+git clone https://gitea.kood.tech/mihkelkangur/frontend-framework
 cd frontend-framework
 ```
 
 2. Install the project dependencies:
 
-```bash
+```bash/powershell
 npm install
+
+If PowerShell blocks npm install because script execution is disabled, run 
+npm.cmd 
+install instead.
 ```
 
 The repository has no build or compilation step. Use the framework source directly from a JavaScript ES module.
 See for section Getting Started for initial aid on how to import the required framework APIs from the framework source and get started.
 
-### Example usage case installation
-- stub placeholder, needs update and input
+### Run the examples locally
+
+JavaScript modules need to be served over HTTP. From the project root, start a local server with Python:
+
+```bash
+python -m http.server 8000
+
+Alternatively, open the project in VS Code, install the Live Server extension, right-click the example HTML file, and select Open with Live Server.
 
 ### Getting Started in a flash
 
@@ -220,6 +233,23 @@ The following example displays a random todo after making a request. Save it as 
 </body>
 </html>
 ```
+### DOM helpers example
+
+The DOM helpers wrap native browser DOM APIs. For example, `createElement` creates an element and `append` adds a child to it:
+
+```javascript
+import { append, createElement, createText } from '../framework/src/dom.js';
+
+const heading = createElement('h1');
+append(heading, createText('Hello, framework!'));
+
+const appRoot = document.getElementById('app');
+append(appRoot, heading);
+```
+
+The other DOM helpers follow the same pattern: each wraps a focused native DOM operation, such as setting an attribute with `setAttribute` or replacing an element’s content with `replaceContent`.
+
+
 
 ### Performance
 
