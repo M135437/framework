@@ -1,5 +1,3 @@
-import axios from 'axios';
-
 const allowedMethods = Object.freeze({
     GET: "GET",
     POST: "POST",
@@ -34,6 +32,8 @@ export async function webRequest (method, url, body, config, timeout){
     };  
     
 try {
+    const { default: axios } = await import('axios');
+
     return await axios.request({
             ...config,
             method: requestMethod,
