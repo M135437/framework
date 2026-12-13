@@ -20,13 +20,7 @@ Named after project team lead (ET kangur - EN weaver. Pun intended).
 - Node.js and npm for installing dependencies and working with the repository
 - JavaScript modules must be served over HTTP(S); opening `index.html` directly with a `file://` URL may not work
 
-### State
-State is kept in browser's localStorage origin (mix of http/https, domain, port if applied)
-- state.js createStore take in initialState and manages it
-- persisting state is ON if parameter storageKey is filled, OFF if undefined
-- storage.js arranges loading and  saving state data from and to browser's localStorage, allowing usage of multiple keys:
-    example `localStorage.language`
-- failed `localStorage` writes get logged as warnings in the console without stopping the application
+
 
 ### DOM
 - dom.js is set up as a small wrapper around native browser DOM APIs; it creates elements and text nodes, appends children, replaces or clears root content, changes attributes and inline styles, and adds event listeners
@@ -250,6 +244,86 @@ append(appRoot, heading);
 The other DOM helpers follow the same pattern: each wraps a focused native DOM operation, such as setting an attribute with `setAttribute` or replacing an element’s content with `replaceContent`.
 
 
+
+### State store example
+
+`createStore(initialState)` provides methods to read and update state, and to subscribe to changes. `setState` accepts a state value or an updater function.
+
+```javascript
+import { createStore } from '../framework/src/state.js';
+
+const store = createStore({ count: 0 });
+
+const unsubscribe = store.subscribe((state) => {
+    console.log('Count:', state.count);
+});
+
+store.setState((currentState) => ({
+    ...currentState,
+    count: currentState.count + 1
+}));
+
+unsubscribe();
+```
+
+### Events example
+
+`click` and `submit` handlers are delegated by `createApp`. Other events, such as `input`, are attached directly to their elements.
+
+```javascript
+import { createApp } from '../framework/src/app.js';
+import { weave } from '../framework/src/weave.js';
+
+function view(state, setState) {
+    return weave('form', {
+        submit: (event, form) => {
+            event.preventDefault();
+            setState({ message: `Saved: ${form.elements.message.value}` });
+        }
+    },
+        weave('label', { for: 'message' }, 'Message: '),
+        weave('input', {
+            id: 'message',
+            name: 'message',
+            input: (event, input) => {
+                input.form.querySelector('output').textContent = input.value;
+            }
+        }),
+        weave('output', 'Type to preview the message'),
+        weave('button', { type: 'submit' }, 'Save'),
+        weave('p', state.message)
+    );
+}
+
+createApp({
+    initialState: { message: 'No message saved yet' },
+    view
+}).mount(document.getElementById('app'));
+```
+
+### State persistence example
+
+Pass a `storageKey` to `createApp` to save the state in `localStorage` and restore it when the application starts.
+
+```javascript
+import { createApp } from '../framework/src/app.js';
+import { weave } from '../framework/src/weave.js';
+
+function view(state, setState) {
+    return weave('button', {
+        click: () => setState((currentState) => ({
+            ...currentState,
+            count: currentState.count + 1
+        }))
+    }, `Count: ${state.count}`);
+}
+
+createApp({
+    initialState: { count: 0 },
+    storageKey: 'readme-counter',
+    view
+}).mount(document.getElementById('app'));
+```
 
 ### Performance
 
