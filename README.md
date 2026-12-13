@@ -1,5 +1,6 @@
-## dot-js<>frontend-framework
-A custom minimal framework serving as frontend building interface.
+## dot-js<>frontend-framework WEAVE
+A custom minimal framework serving as frontend building interface. WEAVE brings elements together to build components.
+Named after project team lead (ET kangur - EN weaver).
 
 ### Architecture and design
 - app.js `createApp` is the composition layer:  the store, DOM renderer, optional persistence, optional router, and event delegation get connected
@@ -31,6 +32,12 @@ State is kept in browser's localStorage origin (mix of http/https, domain, port 
 - the view may return one DOM element at a time; use a wrapper element if the view needs several siblings
 - full-root rendering may reset native element state, focus, text selection, and form cursor position
 - DOM helpers are browser-only and do not provide server-side rendering
+
+### Component architecture
+- Components should be written as JavaScript functions that return DOM nodes and then passing them as children.
+- weave helper supports creating or extending DOM elements, applying attributes, event handlers, DOM properties and children (or child arrays).
+- Components have no independent state, createApp state updates and renders the view.
+- weave applies Array flattening when appending to Node
 
 ### Events
 - `withEvents(element, handlers)` attaches handlers declared alongside the DOM element
@@ -117,6 +124,55 @@ See for further implementation details from this README.md and don't hesitate to
 ### Examples and (best) practices
 
 - stub placeholder, needs update and input
+
+Weave helper accepts HTML tags for creating new Nodes and is suitable for most element creations and management with mid-level complexity.
+- weave also supports adding attributes, properties and handlers, and also appending children (single or nested arrays) to existing or new nodes.
+- Use $properties for DOM properties such as checked.
+- Example reusable component function making use of weave
+```javascript
+function TodoRow({ text, completed, onDelete }) {
+    return weave('li',
+        weave('input', {
+            type: 'checkbox',
+            $properties: { checked: completed },
+        }),
+        weave('span', text),
+        weave('button', { click: onDelete }, 'Delete')
+    );
+}
+```
+The component can be appended to an existing Node via the same weave function:
+```javascript
+weave(app,
+    TodoRow({
+        text: 'Õpi JavaScripti',
+        completed: false,
+        onDelete: () => row.remove()
+    })
+);
+```
+- When using weave without createApp, call delegateEvents(root) and retain its cleanup function.
+Alternatively (preferrably) the component can be added as a view when initiating your application via createApp in the following manner:
+```javascript
+createApp({
+    initialState: {
+        todos: [{ id: 1, text: 'Learn JavaScript', completed: false }]
+    },
+    view: (state, setState) => weave('ul',
+        state.todos.map(todo => TodoRow({
+            todo,
+            onDelete: () => setState(current => ({
+                ...current,
+                todos: current.todos.filter(item => item.id !== todo.id)
+            }))
+        }))
+    )
+}).mount(document.getElementById('app'));
+```
+- Note - components have no independent state in this app. createApp handles state updates and reders the view. It is advisable to keep application data in the store and pass it into components or view,
+- A state update replaces view's DOM, it is advisable to consider focus and input state loss possibility.
+- custom $properties name should be used right before DOM propertios for _checked_ and other DOM properties not to confuse them as attributes and lose values, see function TodoRow example above for syntax.
+
 
 #### HTTP request example
 
