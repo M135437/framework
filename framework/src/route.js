@@ -50,11 +50,24 @@ export function createRouter(urlConfig = {}) {
     }
 
         // set up listener for browser popstate events (back & forward buttons)
-     function setupPopstateListener(store) {
+     function setupPopstateListener(store, initialState, parseUrl) {
+        if (initialState === undefined) {
+            initialState = store.getState();
+        }
+        if (parseUrl === undefined) {
+            parseUrl = getStateFromUrl;
+        }
+
         function handlePopstate(event) {
-            if (event.state !== null) {
-                store.setState(event.state);
+            const stateWithDefaults = { ...(event.state ?? store.getState()) };
+
+            for (const urlKey of urlConfig.keys ?? []) {
+                if (Object.hasOwn(initialState, urlKey)) {
+                    stateWithDefaults[urlKey] = initialState[urlKey];
+                }
             }
+
+            store.setState(parseUrl(stateWithDefaults));
         }
 
         window.addEventListener('popstate', handlePopstate);

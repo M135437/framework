@@ -43,7 +43,13 @@ export function createApp({ initialState, view, storageKey, router }) {
         }
 
         // listen back & forward events from the browser
-        const unlistenPopstate = router ? router.setupPopstateListener(store) : () => {};
+        const unlistenPopstate = router
+            ? router.setupPopstateListener(
+                store,
+                initialState,
+                (state) => router.getStateFromUrl(state)
+            )
+            : () => {};
 
         dispose = () => {
             unsubscribeRender();
