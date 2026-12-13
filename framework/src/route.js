@@ -39,9 +39,11 @@ export function createRouter(urlConfig = {}) {
         const newUrl = getUrlFromState(state);
         const currentUrl = window.location.search;
         
-        if (newUrl !== currentUrl) {
-            window.history.replaceState(state, '', newUrl);
-        }
+        if (newUrl === currentUrl) { return; }
+
+        const url = new URL(window.location.href);
+        url.search = newUrl;
+        window.history.replaceState(state,'',url);
     }
 
         // get current URL + search params via Browser Web API
