@@ -22,10 +22,11 @@ export function createRouter(urlConfig = {}) {
     function getStateFromUrl(defaultState) {
         const params = new URLSearchParams(window.location.search); // example: this + https://example.com/products?search=phone&page=2&category=electronics .toString would give us "search=phone&page=2&category=electronics"
         const result = { ...defaultState };
-        
+        const allowedKeys = urlConfig.keys ?? [];
+
         // update only existing (default) params to state
         for (const [key, value] of params.entries()) {
-            if (key in result) {
+            if (allowedKeys.includes(key) && Object.hasOwn(result, key)) {
                 result[key] = value;
             }
         }
