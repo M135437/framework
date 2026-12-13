@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State store example</title>
+</head>
+<body>
+    <main>
+        <h1>State store</h1>
+        <p>Count: <output id="count">0</output></p>
+        <button id="increment" type="button">Increment</button>
+    </main>
+    <script type="module">
+        import { createStore } from '../framework/src/state.js';
+
+        const store = createStore({ count: 0 });
+        const countOutput = document.getElementById('count');
+        const unsubscribe = store.subscribe((state) => {
+            countOutput.textContent = state.count;
+        });
+
+        document.getElementById('increment').addEventListener('click', () => {
+            store.setState((current) => ({ ...current, count: current.count + 1 }));
+        });
+
+        window.addEventListener('pagehide', unsubscribe, { once: true });
+    </script>
+</body>
+</html>
