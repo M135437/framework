@@ -1,6 +1,11 @@
-import { createApp, createRouter, weave } from '../../framework/src/index.js';
+import { createApp, createRouter, weave, webRequest } from '../../framework/src/index.js';
 
-const initialState = { todos: [], nextId: 1, page: 'all' };
+let todoMassive = [
+    { id: 1, text: 'Check three views', completed: false },
+    { id: 2, text: 'Open up the example todo app created by Weave framework', completed: true}
+];
+
+const initialState = { todos: todoMassive, nextId: 1, page: 'all' };
 const taskFilters = {
     all: {
         label: 'Show all',
@@ -164,9 +169,39 @@ function view(state, setState) {
         weave('p',
             weave('label', { for: 'task-input' }, 'New task'), ' ',
             weave('input', { id: 'task-input', name: 'task', type: 'text', required: true }), ' ',
-            weave('button', { type: 'submit' }, 'Add')
+            weave('button', { type: 'submit' }, 'Add'),
+            weave('button', {type: 'button', click: addRandomTodo }, 'Fetch random')
         )
     );
+
+    async function fetchRandomTodo() {
+        try {
+            const fetchResult = await webRequest('GET', 'https://dummyjson.com/todos/random');
+         //   app.store.setState({ postResult.data.todo });
+            return fetchResult.data.todo;
+        } catch (error) {
+            console.error('Request failed:', error)
+
+        app.store.setState({ message: error})
+        }
+    }
+
+    async function addRandomTodo() {
+    try {
+        const text = await fetchRandomTodo();
+
+        setState((current) => ({
+            ...current,
+            nextId: current.nextId + 1,
+            todos: [
+                ...current.todos,
+                { id: current.nextId, text, completed: false },
+            ],
+        }));
+    } catch (error) {
+        console.error('Random todo fetch failed:', error);
+    }
+}
 
     const filter = taskFilters[state.page];
     const visibleTasks = filter.selectTasks(state.todos);
