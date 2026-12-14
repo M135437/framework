@@ -21,8 +21,8 @@ Named after project team lead (ET kangur - EN weaver. Pun intended).
 - JavaScript modules must be served over HTTP(S); opening `index.html` directly with a `file://` URL may not work
 
 ### State
-State is kept in browser's localStorage origin (mix of http/https, domain, port if applied)
-- state.js createStore take in initialState and manages it
+State is kept in memory; optional persistence uses the browser's localStorage for the current origin (scheme, domain and port).
+- state.js createStore takes initialState and manages it
 - persisting state is ON if parameter storageKey is filled, OFF if undefined
 - storage.js arranges loading and  saving state data from and to browser's localStorage, allowing usage of multiple keys:
     example `localStorage.language`
@@ -92,7 +92,7 @@ Alternatively, open the project in VS Code, install the Live Server extension, r
 
 ### Getting Started in a flash
 
-Create `example/getting-started.html` with the following content:
+See the existing [Getting started example](example/getting-started.html), or create `example/getting-started.html` with the following content:
 
 ```html
 <!DOCTYPE html>
@@ -137,9 +137,9 @@ See for further implementation details from this README.md and don't hesitate to
 
 ### Examples and (best) practices
 
-You can access the existing examples in folder example/ (e.g `example/random-todo.html`). Note to have install dependencies with `npm ci` or `npm install`, and serve the repository root over HTTP. 
+You can access the existing examples in folder example/ (e.g. [todo app](example/todo-app.html)). Install dependencies with `npm ci` or `npm install`, and serve the repository root over HTTP.
 
-To keep the examples short, we have mostly omitted try...catch error handling and other relevant coding efforts, although their use is recommended (esp. try-catch in an HTML request).
+To keep the examples short, we have mostly omitted try...catch error handling and other relevant coding efforts, although their use is recommended (especially for HTTP requests).
 
 #### DOM helpers example
 
@@ -156,7 +156,32 @@ const appRoot = document.getElementById('app');
 append(appRoot, heading);
 ```
 
-The other DOM helpers follow the same pattern: each wraps a focused native DOM operation, such as setting an attribute with `setAttribute` or replacing an element’s content with `replaceContent`.
+The example also uses `setAttribute` and `setStyle` to add a class and an inline color. Other helpers wrap operations such as replacing an element's content with `replaceContent`.
+
+#### State store example
+
+- See an example: [State store](example/state.html)
+- `createStore` can be used without `createApp`. The example subscribes to state changes and updates a count on screen when the button is clicked.
+- `setState` replaces the whole state, so use an updater function and spread the current state when preserving other fields. Call the function returned by `subscribe` to unsubscribe; the example does this on `pagehide`.
+
+```javascript
+const store = createStore({ count: 0 });
+const unsubscribe = store.subscribe(state => console.log(state.count));
+store.setState(current => ({ ...current, count: current.count + 1 }));
+unsubscribe();
+```
+
+#### Persistent state example
+
+- See an example: [Persistent state](example/storage.html)
+- Pass `storageKey` to `createApp` to load and save state in localStorage. The example increments or resets a counter and keeps its value after a reload.
+- If no saved state can be loaded, the app starts from `initialState`. Omit `storageKey` for memory-only state.
+
+#### Events example
+
+- See an example: [Events](example/events.html)
+- The example declares a `submit` handler on a form with `weave`. It prevents the browser's default submission, reads the input from the form and updates the displayed message with `setState`.
+- `createApp` sets up event delegation for `click` and `submit`; other events are attached directly. See the Events section above for handler details.
 
 
 #### Weaving components
@@ -181,9 +206,9 @@ The component can be appended to an existing Node via the same weave function:
 ```javascript
 weave(app,
     TodoRow({
-        text: 'Õpi JavaScripti',
+        text: 'Learn JavaScript',
         completed: false,
-        onDelete: () => row.remove()
+        onDelete: (event, button) => button.closest('li').remove()
     })
 );
 ```
@@ -196,7 +221,8 @@ createApp({
     },
     view: (state, setState) => weave('ul',
         state.todos.map(todo => TodoRow({
-            todo,
+            text: todo.text,
+            completed: todo.completed,
             onDelete: () => setState(current => ({
                 ...current,
                 todos: current.todos.filter(item => item.id !== todo.id)
@@ -209,11 +235,17 @@ createApp({
 - A state update replaces view's DOM, it is advisable to consider focus and input state loss possibility.
 - custom $properties name should be used right before DOM propertios for _checked_ and other DOM properties not to confuse them as attributes and lose values, see function TodoRow example above for syntax.
 
+#### Stateful todo app
+
+- See an example: [Stateful todo app](example/todo-app.html)
+- Unlike the standalone component example, this app keeps todos in `createApp` state. Each row receives a todo and callbacks to toggle completion or delete it.
+- The callbacks use `map` and `filter` in state updater functions; the app then re-renders the list. Checkbox state is passed through `$properties.checked`.
 
 #### HTTP request example
 
 - See an example: [HTTP request](example/HTTP-request-example.html)
-- The example fetches and then displays a random todo after awaiting result.
+- The example mounts a loading message, awaits a GET request for a random todo, then updates state to display the response status and todo text.
+- **Not currently runnable:** the example imports `framework/src/webClient.js`, which is missing from this repository, and uses an import map for axios. Add appropriate request error handling when implementing a client.
 
 ```html
 <!DOCTYPE html>
@@ -261,6 +293,7 @@ createApp({
 #### Multiple views example
 - See an example: [Multiple views](example/views.html)
 - Set up object with functions that allow switching between a todo list, an about page, and a summary calculated from the shared todo state.
+- Navigation buttons update `state.page`; the main view selects the corresponding function from the views object. This switches views through state rather than URL routing.
 - Best to keep object and functions and state data separate. It may be plausible to set nearly everything up in your createApp() in minimal cases, but generally this would give a poor readability and trouble future refactor attempts.
 
 ### Performance
