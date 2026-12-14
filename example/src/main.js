@@ -110,6 +110,7 @@ function view(state, setState) {
 
 const app = createApp({
     initialState: { todos: [], nextId: 1 },
+    storageKey: 'dot-js:example-todos',
     view,
 });
 
