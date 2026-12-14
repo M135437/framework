@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stateful todo app</title>
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module">
+        import { createApp } from '../framework/src/app.js';
+        import { weave } from '../framework/src/weave.js';
+
+        function TodoRow({ todo, onToggle, onDelete }) {
+            return weave('li',
+                weave('input', {
+                    type: 'checkbox',
+                    $properties: { checked: todo.completed },
+                    'aria-label': `Mark ${todo.text} as complete`,
+                    click: onToggle
+                }),
+                weave('span', todo.text),
+                weave('button', { type: 'button', click: onDelete }, 'Delete')
+            );
+        }
+
+        const app = createApp({
+            initialState: {
+                todos: [
+                    { id: 1, text: 'Learn JavaScript', completed: false },
+                    { id: 2, text: 'Build a component', completed: true }
+                ]
+            },
+            view: (state, setState) => weave('ul',
+                state.todos.map((todo) => TodoRow({
+                    todo,
+                    onToggle: () => setState((current) => ({
+                        ...current,
+                        todos: current.todos.map((item) => item.id === todo.id
+                            ? { ...item, completed: !item.completed }
+                            : item)
+                    })),
+                    onDelete: () => setState((current) => ({
+                        ...current,
+                        todos: current.todos.filter((item) => item.id !== todo.id)
+                    }))
+                }))
+            )
+        });
+
+        app.mount(document.getElementById('app'));
+    </script>
+</body>
+</html>

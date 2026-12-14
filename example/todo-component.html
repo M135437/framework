@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo component</title>
+</head>
+<body>
+    <main id="app"></main>
+    <script type="module">
+        import { delegateEvents } from '../framework/src/events.js';
+        import { weave } from '../framework/src/weave.js';
+
+        function TodoRow({ text, completed, onDelete }) {
+            return weave('li',
+                weave('input', {
+                    type: 'checkbox',
+                    $properties: { checked: completed },
+                    'aria-label': `Mark ${text} as complete`
+                }),
+                weave('span', text),
+                weave('button', { type: 'button', click: onDelete }, 'Delete')
+            );
+        }
+
+        const appRoot = document.getElementById('app');
+        const removeEventListeners = delegateEvents(appRoot);
+        const list = weave('ul',
+            TodoRow({ text: 'Learn JavaScript', completed: false, onDelete: (event, button) => button.closest('li').remove() }),
+            TodoRow({ text: 'Build a component', completed: true, onDelete: (event, button) => button.closest('li').remove() })
+        );
+        appRoot.append(list);
+
+        window.addEventListener('pagehide', removeEventListeners, { once: true });
+    </script>
+</body>
+</html>
