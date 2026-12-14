@@ -12,14 +12,14 @@
     <script type="importmap">
         {
             "imports": {
-                "axios": "../node_modules/axios/dist/esm/axios.js"
+                "axios": "../../node_modules/axios/dist/esm/axios.js"
             }
         }
     </script>
     <script type="module">
-        import { createApp } from '../framework/src/app.js';
-        import { append, createElement, createText } from '../framework/src/dom.js';
-        import { webRequest } from '../framework/src/webClient.js';
+        import { createApp } from '../../framework/src/app.js';
+        import { append, createElement, createText } from '../../framework/src/dom.js';
+        import { webRequest } from '../../framework/src/webClient.js';
 
         function view(state) {
             const root = createElement('div');

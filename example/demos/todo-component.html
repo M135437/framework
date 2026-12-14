@@ -8,8 +8,8 @@
 <body>
     <main id="app"></main>
     <script type="module">
-        import { delegateEvents } from '../framework/src/events.js';
-        import { weave } from '../framework/src/weave.js';
+        import { delegateEvents } from '../../framework/src/events.js';
+        import { weave } from '../../framework/src/weave.js';
 
         function TodoRow({ text, completed, onDelete }) {
             return weave('li',
