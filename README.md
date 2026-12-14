@@ -177,6 +177,7 @@ unsubscribe();
 - See an example: [Persistent state](example/demos/storage.html)
 - Pass `storageKey` to `createApp` to load and save state in localStorage. The example increments or resets a counter and keeps its value after a reload.
 - If no saved state can be loaded, the app starts from `initialState`. Omit `storageKey` for memory-only state.
+- Command localStorage.removeItem('dot-js:example-todos'); can be used in devtools for clearing the persisted data for testing purposes
 
 #### Events example
 
@@ -296,6 +297,11 @@ createApp({
 - Set up object with functions that allow switching between a todo list, an about page, and a summary calculated from the shared todo state.
 - Navigation buttons update `state.page`; the main view selects the corresponding function from the views object. This switches views through state rather than URL routing.
 - Best to keep object and functions and state data separate. It may be plausible to set nearly everything up in your createApp() in minimal cases, but generally this would give a poor readability and trouble future refactor attempts.
+
+#### Router example
+- See an example: [Router](example/demos/route.html)
+- The example uses `createRouter` to keep the selected view ( ?page=${page} ) and todo filter ( ?filter=${filter} ) in URL parameters.
+- Navigation buttons update the app state and browser history, while the current URL is displayed on the page.
 
 ### Performance
 
