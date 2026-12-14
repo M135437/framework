@@ -1,0 +1,108 @@
+<!DOCTYPE html> <!-- This example combines createApp, createRouter and multiple views -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Router example</title>
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module">
+        import { createApp, createRouter, weave } from '../framework/src/index.js';
+
+        const router = createRouter({ keys: ['filter', 'page'] });
+        const filters = ['all', 'active', 'done'];
+
+        let todoMassive = [
+            { id: 1, text: 'Make some kama dessert', completed: false },
+            { id: 2, text: 'Build three views', completed: true },
+            { id: 3, text: 'Calculate numerical overview of todos', completed: true}
+        ];
+
+        function navigate(setState, changes) {
+            setState((state) => {
+                const nextState = { ...state, ...changes };
+                const currentUrl = router.getUrlFromState(state);
+                const nextUrl = router.getUrlFromState(nextState);
+
+                if (currentUrl !== nextUrl) {
+                    window.history.pushState(nextState, '', nextUrl);
+                }
+                return nextState;
+            });
+        }
+
+        const views = {
+            todoListing: (state, setState) => {
+                const visibleTasks = state.tasks.filter((task) => {
+                    if (state.filter === 'active') return !task.completed;
+                    if (state.filter === 'done') return task.completed;
+                    return true;
+                });
+
+                return weave('section',
+                    weave('h1', 'Todo listing'),
+                    weave('div',
+                        filters.map((filter) => weave('button', {
+                            type: 'button',
+                            click: () => navigate(setState, { filter }),
+                            'aria-pressed': String(state.filter === filter),
+                        }, filter))
+                    ),
+                    weave('ul',
+                        visibleTasks.map((task) => weave('li',
+                            `${task.text} (${task.completed ? 'Done' : 'Active'})`
+                        ))
+                    )
+                );
+            },
+            aboutThisPage: () => weave('section',
+                weave('h1', 'About this page'),
+                weave('p', 'These views share the same todo state and page state is stored in the URL.')
+            ),
+            numericalSummary: (state) => {
+                const completed = state.tasks.filter((task) => task.completed).length;
+                return weave('section',
+                    weave('h1', 'Numerical summary'),
+                    weave('p', `Total: ${state.tasks.length}`),
+                    weave('p', `Active: ${state.tasks.length - completed}`),
+                    weave('p', `Completed: ${completed}`)
+                );
+            }
+        };
+
+        function view(state, setState) {
+            const navigation = weave('nav', { 'aria-label': 'Views' },
+                state.pages.map((page) => weave('button', {
+                    type: 'button',
+                    'aria-pressed': String(state.page === page),
+                    click: () => navigate(setState, { page }),
+                }, page))
+            );
+            const currentView = views[state.page](state, setState);
+
+            return weave('main',
+                weave('h1', 'URL router'),
+                navigation,
+                currentView,
+                weave('div',
+                    weave('small', `Current URL: ${router.getCurrentPath()}`)
+                )
+            );
+        }
+
+        const app = createApp({
+            initialState: {
+                pages: ['todoListing', 'aboutThisPage', 'numericalSummary'],
+                page: 'todoListing',
+                filter: 'all',
+                tasks: todoMassive,
+            },
+            view,
+            router,
+        });
+
+        app.mount(document.getElementById('app'));
+    </script>
+</body>
+</html>
