@@ -1,16 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dot.js Example</title>
+    <title>My TODOs</title>
 </head>
 <body>
-    <div id="app">
-        <h1>Dot.js test application</h1>
-    </div>
-
-    <script type="module" src="./src/test.js"></script>
+    <main id="app"></main>
+        <script type="importmap">
+        {
+            "imports": {
+                "axios": "../node_modules/axios/dist/esm/axios.js"
+            }
+        }
+    </script>
+    <script type="module" src="./src/main.js"></script>
 </body>
 </html>

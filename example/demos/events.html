@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events example</title>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="propagation-demo"></div>
+    <script type="module">
+        import { createApp } from '../../framework/src/app.js';
+        import { weave } from '../../framework/src/weave.js';
+
+        function view(state, setState) {
+            return weave('form', {
+                submit: (event, form) => {
+                    event.preventDefault();
+                    setState({ message: `Saved: ${form.elements.message.value}` });
+                }
+            },
+                weave('label', { for: 'message' }, 'Message: '),
+                weave('input', { id: 'message', name: 'message', required: true }),
+                weave('button', { type: 'submit' }, 'Save'),
+                weave('p', state.message)
+            );
+        }
+
+        createApp({
+            initialState: { message: 'Enter a message and submit the form.' },
+            view
+        }).mount(document.getElementById('app'));
+
+        function propagationView(log, setState) {
+            return weave('section',
+                weave('h2', 'Event propagation'),
+                weave('div', {
+                    click: () => setState((current) => [...current, 'Parent']),
+                },
+                    weave('button', {
+                        type: 'button',
+                        click: () => setState(['Child']),
+                    }, 'Allow propagation'), ' ',
+                    weave('button', {
+                        type: 'button',
+                        click: (event) => {
+                            event.stopPropagation();
+                            setState(['Child']);
+                        },
+                    }, 'Stop propagation')
+                ),
+                weave('output', { 'aria-label': 'Handlers invoked' },
+                    log.length ? log.join(' → ') : 'Click either button to see which handlers run.'
+                )
+            );
+        }
+
+        createApp({
+            initialState: [],
+            view: propagationView,
+        }).mount(document.getElementById('propagation-demo'));
+    </script>
+</body>
+</html>
