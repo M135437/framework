@@ -1,39 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stateful todo app</title>
+</head>
 <body>
-    <main id="app"></main>
+    <div id="app"></div>
     <script type="module">
+        import { createApp } from '../framework/src/app.js';
         import { weave } from '../framework/src/weave.js';
-        import { delegateEvents } from '../framework/src/events.js';
 
-        function ToDoRow({ text, completion }) {
-            const row = weave('li',
-                weave('label',
-                    weave('input', {
-                        type: 'checkbox',
-                        $properties: { checked: completion },
-                    }),
-                    weave('span', text)
-                ),
-                weave('button', {
-                    type: 'button',
-                    'aria-label': `Delete ToDo: ${text}`,
-                    click: () => row.remove(),
-                }, 'Kustuta')
+        function TodoRow({ todo, onToggle, onDelete }) {
+            return weave('li',
+                weave('input', {
+                    type: 'checkbox',
+                    $properties: { checked: todo.completed },
+                    'aria-label': `Mark ${todo.text} as complete`,
+                    click: onToggle
+                }),
+                weave('span', todo.text),
+                weave('button', { type: 'button', click: onDelete }, 'Delete')
             );
-            return row;
         }
 
-        const app = document.getElementById('app');
-        delegateEvents(app);
-        weave(app,
-            (weave('h1', 'Väga tähtis pealkiri'),
-            weave('ul',
-                ToDoRow({ text: 'Tutvu näidisrakendusega', completion: false }),
-                ToDoRow({ text: 'Tee esimene väike samm', completion: true })
+        const app = createApp({
+            initialState: {
+                todos: [
+                    { id: 1, text: 'Learn JavaScript', completed: false },
+                    { id: 2, text: 'Build a component', completed: true }
+                ]
+            },
+            view: (state, setState) => weave('ul',
+                state.todos.map((todo) => TodoRow({
+                    todo,
+                    onToggle: () => setState((current) => ({
+                        ...current,
+                        todos: current.todos.map((item) => item.id === todo.id
+                            ? { ...item, completed: !item.completed }
+                            : item)
+                    })),
+                    onDelete: () => setState((current) => ({
+                        ...current,
+                        todos: current.todos.filter((item) => item.id !== todo.id)
+                    }))
+                }))
             )
-            )
-        );
+        });
+
+        app.mount(document.getElementById('app'));
     </script>
 </body>
 </html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Performance demo: full-root rendering</title>
+    <!-- CSS origin: GTP6 free trier model 08.12.2026 prompted by MT -->
+    <style>
+      body {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2rem;
+        font: 16px system-ui, sans-serif;
+        color: #222;
+      }
+    
+      button,
+      input {
+        padding: 6px 10px;
+        margin-right: 6px;
+      }
+    
+      table {
+        width: 100%;
+        margin: 1rem 0;
+        border-collapse: collapse;
+      }
+    
+      th,
+      td {
+        padding: 8px;
+        border: 1px solid #ddd;
+        text-align: left;
+      }
+    
+      .list,
+      .empty {
+        height: 400px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+      }
+    
+      .benchmark-row {
+        height: 32px;
+        padding: 0 10px;
+        border-bottom: 1px solid #eee;
+        line-height: 32px;
+      }
+    
+      .note,
+      .empty {
+        color: #666;
+      }
+    
+      .empty {
+        display: grid;
+        place-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script type="module">
+      // This is a heavily sedated, localized and severely edited version of performance test from https://gitea.kood.tech/martaleksandrov/frontend-framework
+      import {
+        append,
+        createApp,
+        createElement,
+        createText,
+        setAttribute,
+        withEvents,
+      } from '../framework/src/index.js';
+
+      const DEFAULT_COUNT = 1400;
+
+        // Return promise after a cycle of two render frames until resolve of second -> DOM refresh and browser paint finish before measuring.
+      function nextPaint() {
+        return new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        });
+      }
+
+        // await nextPaint render and measure performance with setState()
+      function saveResult(name, start, syncMs, setState) {
+        const root = document.querySelector('#app');
+        return nextPaint().then(() => {
+          const totalMs = performance.now() - start;
+
+          setState((state) => ({
+            ...state,
+            results: {
+              ...state.results,
+              [name]: {
+                count: state.count,
+                syncMs: Math.round(syncMs * 10) / 10,
+                paintMs: Math.round(totalMs * 10) / 10,
+                rows: root.querySelectorAll('.benchmark-row').length,
+                total: root.querySelectorAll('*').length,
+              },
+            },
+          }));
+        });
+      }
+
+        // helper function to validate inputField numbers
+        function validateCount(inputField) {
+          const count = Number(inputField.value);
+
+          if (
+            inputField.value.trim() === '' ||
+            !Number.isInteger(count) ||
+            count < 0
+          ) {
+            alert('Please enter a valid non-negative integer.');
+            inputField.focus();
+            return null;
+          }
+
+          return count;
+      }
+
+        // prevent two different measurements from running synchronously (race condition error prone - e.g one empties list while another is processing)
+        let measurementAlreadyRunning = false;
+
+        // button "Measure populate" - measure time between emtpy list and filled list (controlled by showList: false -> showList: true)
+      async function runPopulate(inputField, setState) {
+        if (measurementAlreadyRunning) return;
+
+        const count = validateCount(inputField);
+        if (count === null) return;
+
+        measurementAlreadyRunning = true;
+
+        try {
+        setState((state) => ({
+          ...state,
+          count,
+          showList: false,
+          results: count === state.count ? state.results : { mount: state.results.mount },
+        }));
+        await nextPaint();
+
+        const start = performance.now();
+        setState((state) => ({ ...state, showList: true }));
+        const syncMs = performance.now() - start;
+        await saveResult('populate', start, syncMs, setState);
+        } finally {
+        measurementAlreadyRunning = false;
+        }
+      }
+
+        // button "Measure full re-render" - measure full render (store update) after list is already visible
+      async function runRerender(inputField, setState) {
+        if (measurementAlreadyRunning) return;
+
+        const count = validateCount(inputField);
+        if (count === null) return;
+
+        measurementAlreadyRunning = true;
+
+        try {
+        const start = performance.now();
+        setState((state) => ({
+          ...state,
+          count,
+          showList: true,
+          results: count === state.count ? state.results : { mount: state.results.mount },
+        }));
+        const syncMs = performance.now() - start;
+        await saveResult('rerender', start, syncMs, setState);
+      } finally {
+        measurementAlreadyRunning = false;
+      }
+      }
+
+        // helper for function view
+      function metricRow(label, result) {
+        const row = createElement('tr');
+        const values = [
+          label,
+          result ? `${result.syncMs} ms` : '—',
+          result ? `${result.paintMs} ms` : '—',
+          result ? result.rows.toLocaleString() : '—',
+          result ? result.total.toLocaleString() : '—',
+        ];
+
+        for (const value of values) {
+          const cell = createElement('td');
+          append(cell, createText(value));
+          append(row, cell);
+        }
+
+        return row;
+      }
+
+        // perftest DOM creation with const design + DOM creation based on inputField count
+      function view(state, setState) {
+        const items = Array.from({ length: state.count }, (_, id) => id);
+        const main = createElement('main');
+
+        const heading = createElement('h1');
+        append(heading, createText(`Rendering ${state.count.toLocaleString()} rows`));
+
+        const description = createElement('p');
+        setAttribute(description, 'class', 'note');
+        append(
+          description,
+          createText(
+            'This framework builds objects directly as real DOM elements and replaces the entire application root after every store update with no diff calculation. ' +
+              'These measurements expose the behavior; there is no virtual DOM or virtualized list component.'
+          )
+        );
+        append(main, heading);
+        append(main, description);
+
+        const actions = createElement('div');
+        const inputField = createElement('input');
+        setAttribute(inputField, 'type', 'text');
+        setAttribute(inputField, 'id', 'uusLuger');
+        setAttribute(inputField, 'value', String(state.count));
+        setAttribute(inputField, 'min', '0');
+        setAttribute(inputField, 'step', '1');
+        setAttribute(inputField, 'onInput', "this.value = this.value.replace(/[^0-9]/g, '')")
+
+
+        const populate = createElement('button');
+        setAttribute(populate, 'type', 'button');
+        append(populate, createText('Measure populate'));
+        withEvents(populate, { click: () => runPopulate(inputField, setState) });
+
+        const rerender = createElement('button');
+        setAttribute(rerender, 'type', 'button');
+        append(rerender, createText('Measure full re-render'));
+        withEvents(rerender, { click: () => runRerender(inputField, setState) });
+        append(actions, inputField);
+        append(actions, populate);
+        append(actions, rerender);
+        append(main, actions);
+
+        const table = createElement('table');
+        const header = createElement('tr');
+        for (const text of [
+          'Operation',
+          'Synchronous render',
+          'Through next paint',
+          'Row elements',
+          'All elements in #app',
+        ]) {
+          const cell = createElement('th');
+          append(cell, createText(text));
+          append(header, cell);
+        }
+        append(table, header);
+        append(
+          table,
+          metricRow(
+            state.results.mount
+              ? `Initial mount (${state.results.mount.count.toLocaleString()} rows)`
+              : 'Initial mount',
+            state.results.mount
+          )
+        );
+        append(
+          table,
+          metricRow(`Empty to ${state.count.toLocaleString()} rows`, state.results.populate)
+        );
+        append(
+          table,
+          metricRow('State-driven full re-render', state.results.rerender)
+        );
+        append(main, table);
+
+        if (state.showList) {
+          const list = createElement('div');
+          setAttribute(list, 'class', 'list');
+          setAttribute(list, 'data-benchmark', 'rows');
+          setAttribute(list, 'aria-label', `${state.count.toLocaleString()} benchmark rows`);
+          const fragment = document.createDocumentFragment();
+          for (const item of items) {
+            const row = createElement('div');
+            setAttribute(row, 'class', 'benchmark-row');
+            setAttribute(row, 'data-id', String(item));
+            append(row, createText(`Row #${item}`));
+            append(fragment, row);
+          }
+          append(list, fragment);
+          append(main, list);
+        } else {
+          const empty = createElement('div');
+          setAttribute(empty, 'class', 'empty');
+          append(empty, createText('The measured list is empty.'));
+          append(main, empty);
+        }
+
+        return main;
+      }
+
+      const app = createApp({
+        initialState: {
+          count: DEFAULT_COUNT,
+          showList: true,
+          results: {},
+        },
+        view,
+      });
+
+      const mountStart = performance.now();
+      app.mount(document.querySelector('#app'));
+      const mountSyncMs = performance.now() - mountStart;
+      await saveResult('mount', mountStart, mountSyncMs, app.store.setState);
+    </script>
+  </body>
+</html>

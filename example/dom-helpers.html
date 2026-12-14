@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOM helpers example</title>
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module">
+        import { append, createElement, createText, setAttribute, setStyle } from '../framework/src/dom.js';
+
+        const heading = createElement('h1');
+        append(heading, createText('Hello, framework!'));
+
+        const note = createElement('p');
+        append(note, createText('The helpers wrap native DOM operations.'));
+        setAttribute(note, 'class', 'intro');
+        setStyle(note, 'color', 'darkslateblue');
+
+        const appRoot = document.getElementById('app');
+        append(appRoot, heading);
+        append(appRoot, note);
+    </script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persistent state example</title>
+</head>
+<body>
+    <div id="app"></div>
+    <script type="module">
+        import { createApp } from '../framework/src/app.js';
+        import { weave } from '../framework/src/weave.js';
+
+        function view(state, setState) {
+            return weave('main',
+                weave('p', `Count: ${state.count}`),
+                weave('button', {
+                    type: 'button',
+                    click: () => setState((current) => ({
+                        ...current,
+                        count: current.count + 1
+                    }))
+                }, 'Increment'),
+                weave('button', {
+                    type: 'button',
+                    click: () => setState({ count: 0 })
+                }, 'Reset')
+            );
+        }
+
+        createApp({
+            initialState: { count: 0 },
+            storageKey: 'readme-storage-counter',
+            view
+        }).mount(document.getElementById('app'));
+    </script>
+</body>
+</html>
