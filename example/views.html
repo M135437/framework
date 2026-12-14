@@ -1,0 +1,61 @@
+<!DOCTYPE html> <!-- This example combines createApp and state usage to give an example of using different views -->
+<html>
+<body>
+    <div id="app"></div>
+    <script type="module">
+        import { createApp } from '../framework/src/app.js';
+        import { weave } from '../framework/src/weave.js';
+
+        let todoMassive = [
+                    { id: 1, text: 'Make some kama dessert', completed: false },
+                    { id: 2, text: 'Build three views', completed: true },
+                    { id: 3, text: 'Calculate numerical overview of todos', completed: true}
+                ];
+
+        const views = {
+            todoListing: (state) => weave('section',
+                weave('h1', 'Todo listing'),
+                weave('ul', state.todos.map((todo) => weave('li',
+                    `${todo.text} (${todo.completed ? 'Completed' : 'Active'})`
+                )))
+            ),
+            aboutThisPage: () => weave('section',
+                weave('h1', 'About this page'),
+                weave('p', 'These views share the same todo state.')
+            ),
+            numericalSummary: (state) => {
+                const completed = state.todos.filter((todo) => todo.completed).length;
+                return weave('section',
+                    weave('h1', 'Numerical summary of todo items'),
+                    weave('p', `Total: ${state.todos.length}`),
+                    weave('p', `Active: ${state.todos.length - completed}`),
+                    weave('p', `Completed: ${completed}`)
+                );
+            }
+        };
+
+        function view(state, setState) {
+            const navigation = weave('nav', { 'aria-label': 'Views' },
+                state.pages.map((page) => weave('button', {
+                    type: 'button',
+                    'aria-pressed': String(state.page === page),
+                    click: () => setState((current) => ({ ...current, page }))
+                }, page))
+            );
+            const currentView = views[state.page](state, setState);
+            return weave('main', navigation, currentView);
+        }
+
+        const app = createApp({
+            initialState: {
+                pages: ['todoListing', 'aboutThisPage', 'numericalSummary'],
+                page: 'todoListing',
+                todos: todoMassive
+            },
+            view
+        });
+
+        app.mount(document.getElementById('app'));
+    </script>
+</body>
+</html>
