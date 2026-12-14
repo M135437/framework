@@ -7,6 +7,7 @@
 </head>
 <body>
     <div id="app"></div>
+    <div id="propagation-demo"></div>
     <script type="module">
         import { createApp } from '../../framework/src/app.js';
         import { weave } from '../../framework/src/weave.js';
@@ -29,6 +30,35 @@
             initialState: { message: 'Enter a message and submit the form.' },
             view
         }).mount(document.getElementById('app'));
+
+        function propagationView(log, setState) {
+            return weave('section',
+                weave('h2', 'Event propagation'),
+                weave('div', {
+                    click: () => setState((current) => [...current, 'Parent']),
+                },
+                    weave('button', {
+                        type: 'button',
+                        click: () => setState(['Child']),
+                    }, 'Allow propagation'), ' ',
+                    weave('button', {
+                        type: 'button',
+                        click: (event) => {
+                            event.stopPropagation();
+                            setState(['Child']);
+                        },
+                    }, 'Stop propagation')
+                ),
+                weave('output', { 'aria-label': 'Handlers invoked' },
+                    log.length ? log.join(' → ') : 'Click either button to see which handlers run.'
+                )
+            );
+        }
+
+        createApp({
+            initialState: [],
+            view: propagationView,
+        }).mount(document.getElementById('propagation-demo'));
     </script>
 </body>
 </html>
