@@ -86,6 +86,7 @@ JavaScript modules need to be served over HTTP. From the project root, start a l
 
 ```bash
 python -m http.server 8000
+```
 
 Alternatively, open the project in VS Code, install the Live Server extension, right-click the example HTML file, and select Open with Live Server.
 
@@ -136,9 +137,31 @@ See for further implementation details from this README.md and don't hesitate to
 
 ### Examples and (best) practices
 
-- stub placeholder, needs update and input
+You can access the existing examples in folder example/ (e.g `example/random-todo.html`). Note to have install dependencies with `npm ci` or `npm install`, and serve the repository root over HTTP. 
 
-Weave helper accepts HTML tags for creating new Nodes and is suitable for most element creations and management with mid-level complexity.
+To keep the examples short, we have mostly omitted try...catch error handling and other relevant coding efforts, although their use is recommended (esp. try-catch in an HTML request).
+
+#### DOM helpers example
+
+- See an example:[DOM helpers](example/dom-helpers.html)
+The DOM helpers wrap native browser DOM APIs. For example, `createElement` creates an element and `append` adds a child to it:
+
+```javascript
+import { append, createElement, createText } from '../framework/src/dom.js';
+
+const heading = createElement('h1');
+append(heading, createText('Hello, framework!'));
+
+const appRoot = document.getElementById('app');
+append(appRoot, heading);
+```
+
+The other DOM helpers follow the same pattern: each wraps a focused native DOM operation, such as setting an attribute with `setAttribute` or replacing an element’s content with `replaceContent`.
+
+
+#### Weaving components
+- See an example: [Weave a component](example/todo-component.html)
+- Weave helper accepts HTML tags for creating new Nodes and is suitable for most element creations and management with mid-level complexity.
 - weave also supports adding attributes, properties and handlers, and also appending children (single or nested arrays) to existing or new nodes.
 - Use $properties for DOM properties such as checked.
 - Example reusable component function making use of weave
@@ -189,7 +212,8 @@ createApp({
 
 #### HTTP request example
 
-The following example displays a random todo after making a request. Save it as `example/random-todo.html`, install dependencies with `npm install`, and serve the repository root over HTTP. To keep the example short, we have omitted try...catch error handling, although its use is recommended.
+- See an example: [HTTP request](example/HTTP-request-example.html)
+- The example fetches and then displays a random todo after awaiting result.
 
 ```html
 <!DOCTYPE html>
@@ -233,23 +257,11 @@ The following example displays a random todo after making a request. Save it as 
 </body>
 </html>
 ```
-### DOM helpers example
 
-The DOM helpers wrap native browser DOM APIs. For example, `createElement` creates an element and `append` adds a child to it:
-
-```javascript
-import { append, createElement, createText } from '../framework/src/dom.js';
-
-const heading = createElement('h1');
-append(heading, createText('Hello, framework!'));
-
-const appRoot = document.getElementById('app');
-append(appRoot, heading);
-```
-
-The other DOM helpers follow the same pattern: each wraps a focused native DOM operation, such as setting an attribute with `setAttribute` or replacing an element’s content with `replaceContent`.
-
-
+#### Multiple views example
+- See an example: [Multiple views](example/views.html)
+- Set up object with functions that allow switching between a todo list, an about page, and a summary calculated from the shared todo state.
+- Best to keep object and functions and state data separate. It may be plausible to set nearly everything up in your createApp() in minimal cases, but generally this would give a poor readability and trouble future refactor attempts.
 
 ### Performance
 
