@@ -317,10 +317,26 @@ As the framework is intended for Client Side Rendered (CSR) Single Page Applicat
 
 Test results at suggested DOM sizes:
 #### Performance at Lighthouse warning level ~800 DOM nodes
-- stub placeholder, needs update and input
+Performance across 10 repetitions.
+
+| Operation | Statistic | Synchronous render | Through next paint | Row elements | All elements in #app |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Initial mount | Average | 16.45 ms | 96.79 ms | 800 | 833 |
+|  | Median | 16.65 ms | 97.45 ms |  |  |
+|  | Range (min-max) | 13.2-19.5 ms | 76-113.4 ms |  |  |
+| Empty to 800 rows | Average | 11.96 ms | 72.5 ms | 800 | 833 |
+|  | Median | 11.3 ms | 72.8 ms |  |  |
+|  | Range (min-max) | 10.5-15.1 ms | 62.4-81.5 ms |  |  |
+| State-driven full re-render | Average | 22.09 ms | 75.75 ms | 800 | 833 |
+|  | Median | 23.2 ms | 78.6 ms |  |  |
+|  | Range (min-max) | 10.4-25 ms | 41.4-85.1 ms |  |  |
+
+Across the 10 recordings, "Measure populate" down-throttled Google Chrome Devtools INP averaged 46 ms (median and range not saved) (= INP Good).
+
+"Measure full re-render" down-throttled Google Chrome Devtools INP averaged 70.4 ms (median 72 ms, range 64-80 ms) (= INP Good).
 
 #### Performance at Lighthouse error level ~1400 DOM nodes
-Average performance across 10 repetitions
+Performance across 10 repetitions
 
 | Operation | Statistic | Synchronous render | Through next paint | Row elements | All elements in #app |
 | --- | --- | ---: | ---: | ---: | ---: |
