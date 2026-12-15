@@ -2,62 +2,10 @@
 A custom minimal framework serving as frontend building interface. WEAVE brings elements together to build components.
 Named after project team lead (ET kangur - EN weaver. Pun intended).
 
-### Architecture and design
-- app.js `createApp` is the composition layer:  the store, DOM renderer, optional persistence, optional router, and event delegation get connected
-- Required application inputs are `initialState` and `view`; `storageKey` and `router` enable optional features
-- The view receives the current state and the store's `setState` function, and must return a DOM element
-- Every changed state triggers a complete view render into the configured root
-- Persistence listens to store updates independently from rendering and allows to persist state in browser
-
-### Application flow and lifecycle
-- After mounting, router synchronization and browser `popstate` handling keep optional URL state connected to the application store
-- `mount(root)` first always cleans up an existing mount, while `unmount()` removes subscriptions and listeners and clears the root
-- The design favours a small explicit data flow over hidden reactivity with the following flow: state change → subscribers → render → URL/storage synchronization
-
-
 ### Requirements
 - A modern browser with support for JavaScript ES modules and DOM APIs
 - Node.js and npm for installing dependencies and working with the repository
 - JavaScript modules must be served over HTTP(S); opening `index.html` directly with a `file://` URL may not work, a lightweight static HTTP package *http-server* is included -- see usage instructions below
-
-### State
-State is kept in memory; optional persistence uses the browser's localStorage for the current origin (scheme, domain and port).
-- state.js createStore takes initialState and manages it
-- persisting state is ON if parameter storageKey is filled, OFF if undefined
-- storage.js arranges loading and  saving state data from and to browser's localStorage, allowing usage of multiple keys:
-    example `localStorage.language`
-- failed `localStorage` writes get logged as warnings in the console without stopping the application
-
-### DOM
-- dom.js is set up as a small wrapper around native browser DOM APIs; it creates elements and text nodes, appends children, replaces or clears root content, changes attributes and inline styles, and adds event listeners
-- the framework does not use a virtual DOM or compile templates; views return real DOM elements
-- `replaceContent(root, element)` keeps one application root and replaces all its children on every state update, so the application does not need to calculate DOM diffs
-- the view may return one DOM element at a time; use a wrapper element if the view needs several siblings
-- full-root rendering may reset native element state, focus, text selection, and form cursor position
-- DOM helpers are browser-only and do not provide server-side rendering
-
-### Component architecture
-- Components should be written as JavaScript functions that return DOM nodes and then passing them as children.
-- weave helper supports creating or extending DOM elements, applying attributes, event handlers, DOM properties and children (or child arrays).
-- Components have no independent state, createApp state updates and renders the view.
-- weave applies Array flattening when appending to Node
-
-### Events
-- `withEvents(element, handlers)` attaches handlers declared alongside the DOM element
-- `click` and `submit` use event delegation: app.js registers one listener per delegated event on the application root and events.js follows the event path to find matching handlers
-- other events, such as `input`, `change`, and `keydown`, are attached directly to their elements
-- multiple handlers registered for the same delegated element and event are all invoked; propagation stops at the application root or when the event is canceled
-- event handlers receive `(event, element)`, and function handlers use the target element as `this`
-- delegated behavior currently supports only `click` and `submit`; unsupported delegated functionality should use direct DOM listeners or native propagation
-
-### Router
-- Simplified routing, supporting URL params
-- createRouter takes in an object (array not handled) that can be empty or contains params for URL config
-- Uses URLSearchParams() inbuilt object type to follow URL encoding (example ('name', 'John Doe') gets encoded to 'name=John+Doe', adds '&' between parameters and adds parameters in key value pairs, '?' needs to be added manually in front of the param query).
-- See the [Router example](../example/demos/route.html).
-
-### HTTP requests
-- The HTTP examples use the Axios wrapper in `framework/src/webClient.js`.
 
 ### Installation instructions
 
@@ -136,9 +84,58 @@ See the existing [Getting started example](../example/demos/getting-started.html
 
 Serve the repository root over HTTP and open `/example/demos/getting-started.html` in a browser. Adjust the import paths if you place the HTML file elsewhere. `createApp` requires `initialState` and `view`; `storageKey` and `router` are optional.
 
-
-
 See for further implementation details from this README.md and don't hesitate to contact the authors!
+
+### Architecture and design
+- app.js `createApp` is the composition layer:  the store, DOM renderer, optional persistence, optional router, and event delegation get connected
+- Required application inputs are `initialState` and `view`; `storageKey` and `router` enable optional features
+- The view receives the current state and the store's `setState` function, and must return a DOM element
+- Every changed state triggers a complete view render into the configured root
+- Persistence listens to store updates independently from rendering and allows to persist state in browser
+
+### Application flow and lifecycle
+- After mounting, router synchronization and browser `popstate` handling keep optional URL state connected to the application store
+- `mount(root)` first always cleans up an existing mount, while `unmount()` removes subscriptions and listeners and clears the root
+- The design favours a small explicit data flow over hidden reactivity with the following flow: state change → subscribers → render → URL/storage synchronization
+
+### State
+State is kept in memory; optional persistence uses the browser's localStorage for the current origin (scheme, domain and port).
+- state.js createStore takes initialState and manages it
+- persisting state is ON if parameter storageKey is filled, OFF if undefined
+- storage.js arranges loading and  saving state data from and to browser's localStorage, allowing usage of multiple keys:
+    example `localStorage.language`
+- failed `localStorage` writes get logged as warnings in the console without stopping the application
+
+### DOM
+- dom.js is set up as a small wrapper around native browser DOM APIs; it creates elements and text nodes, appends children, replaces or clears root content, changes attributes and inline styles, and adds event listeners
+- the framework does not use a virtual DOM or compile templates; views return real DOM elements
+- `replaceContent(root, element)` keeps one application root and replaces all its children on every state update, so the application does not need to calculate DOM diffs
+- the view may return one DOM element at a time; use a wrapper element if the view needs several siblings
+- full-root rendering may reset native element state, focus, text selection, and form cursor position
+- DOM helpers are browser-only and do not provide server-side rendering
+
+### Component architecture
+- Components should be written as JavaScript functions that return DOM nodes and then passing them as children.
+- weave helper supports creating or extending DOM elements, applying attributes, event handlers, DOM properties and children (or child arrays).
+- Components have no independent state, createApp state updates and renders the view.
+- weave applies Array flattening when appending to Node
+
+### Events
+- `withEvents(element, handlers)` attaches handlers declared alongside the DOM element
+- `click` and `submit` use event delegation: app.js registers one listener per delegated event on the application root and events.js follows the event path to find matching handlers
+- other events, such as `input`, `change`, and `keydown`, are attached directly to their elements
+- multiple handlers registered for the same delegated element and event are all invoked; propagation stops at the application root or when the event is canceled
+- event handlers receive `(event, element)`, and function handlers use the target element as `this`
+- delegated behavior currently supports only `click` and `submit`; unsupported delegated functionality should use direct DOM listeners or native propagation
+
+### Router
+- Simplified routing, supporting URL params
+- createRouter takes in an object (array not handled) that can be empty or contains params for URL config
+- Uses URLSearchParams() inbuilt object type to follow URL encoding (example ('name', 'John Doe') gets encoded to 'name=John+Doe', adds '&' between parameters and adds parameters in key value pairs, '?' needs to be added manually in front of the param query).
+- See the [Router example](../example/demos/route.html).
+
+### HTTP requests
+- The HTTP examples use the Axios wrapper in `framework/src/webClient.js`.
 
 ### Examples and (best) practices
 
