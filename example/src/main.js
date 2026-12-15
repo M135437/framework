@@ -5,7 +5,7 @@ let todoMassive = [
     { id: 2, text: 'Open up the example todo app created by Weave framework', completed: true}
 ];
 
-const initialState = { todos: todoMassive, nextId: 1, page: 'all' };
+const initialState = { todos: todoMassive, nextId: Math.max(0,...todoMassive.map(todo=>todo.id)) +1, page: 'all' };
 const taskFilters = {
     all: {
         label: 'Show all',
