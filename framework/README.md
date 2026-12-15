@@ -18,7 +18,7 @@ Named after project team lead (ET kangur - EN weaver. Pun intended).
 ### Requirements
 - A modern browser with support for JavaScript ES modules and DOM APIs
 - Node.js and npm for installing dependencies and working with the repository
-- JavaScript modules must be served over HTTP(S); opening `index.html` directly with a `file://` URL may not work
+- JavaScript modules must be served over HTTP(S); opening `index.html` directly with a `file://` URL may not work, a lightweight static HTTP package *http-server* is included -- see usage instructions below
 
 ### State
 State is kept in memory; optional persistence uses the browser's localStorage for the current origin (scheme, domain and port).
@@ -83,10 +83,14 @@ See for section Getting Started for initial aid on how to import the required fr
 
 ### Run the examples locally
 
-JavaScript modules need to be served over HTTP. From the project root, start a local server with Python:
+JavaScript modules need to be served over HTTP. From the project root, start a local static HTTP server:
 
 ```bash
-python -m http.server 8000
+npm run serve-localhost
+```
+The above only publishes the content locally. To expose to network address, use the following option:
+```bash
+npm run serve-network
 ```
 
 Alternatively, open the project in VS Code, install the Live Server extension, right-click the example HTML file, and select Open with Live Server.
