@@ -54,7 +54,7 @@ State is kept in memory; optional persistence uses the browser's localStorage fo
 - Simplified routing, supporting URL params
 - createRouter takes in an object (array not handled) that can be empty or contains params for URL config
 - Uses URLSearchParams() inbuilt object type to follow URL encoding (example ('name', 'John Doe') gets encoded to 'name=John+Doe', adds '&' between parameters and adds parameters in key value pairs, '?' needs to be added manually in front of the param query).
-- See the [Router example](example/demos/route.html).
+- See the [Router example](../example/demos/route.html).
 
 ### HTTP requests
 - The HTTP examples use the Axios wrapper in `framework/src/webClient.js`.
@@ -93,7 +93,7 @@ Alternatively, open the project in VS Code, install the Live Server extension, r
 
 ### Getting Started in a flash
 
-See the existing [Getting started example](example/demos/getting-started.html), or create `example/demos/getting-started.html` with the following content:
+See the existing [Getting started example](../example/demos/getting-started.html), or create `example/demos/getting-started.html` with the following content:
 
 ```html
 <!DOCTYPE html>
@@ -138,13 +138,13 @@ See for further implementation details from this README.md and don't hesitate to
 
 ### Examples and (best) practices
 
-Install dependencies with `npm ci` or `npm install` and serve the repository root over HTTP. Open [My TODOs](example/index.html) for the application, or browse the [individual demos](example/demos/).
+Install dependencies with `npm ci` or `npm install` and serve the repository root over HTTP. Open [My TODOs](../example/index.html) for the application, or browse the [individual demos](../example/demos/).
 
 To keep the examples short, we have mostly omitted try...catch error handling and other relevant coding efforts, although their use is recommended (especially for HTTP requests).
 
 #### DOM helpers example
 
-- See an example: [DOM helpers](example/demos/dom-helpers.html)
+- See an example: [DOM helpers](../example/demos/dom-helpers.html)
 The DOM helpers wrap native browser DOM APIs. For example, `createElement` creates an element and `append` adds a child to it:
 
 ```javascript
@@ -161,7 +161,7 @@ The example also uses `setAttribute` and `setStyle` to add a class and an inline
 
 #### State store example
 
-- See an example: [State store](example/demos/state.html)
+- See an example: [State store](../example/demos/state.html)
 - `createStore` can be used without `createApp`. The example subscribes to state changes and updates a count on screen when the button is clicked.
 - `setState` replaces the whole state, so use an updater function and spread the current state when preserving other fields. Call the function returned by `subscribe` to unsubscribe; the example does this on `pagehide`.
 
@@ -174,20 +174,20 @@ unsubscribe();
 
 #### Persistent state example
 
-- See an example: [Persistent state](example/demos/storage.html)
+- See an example: [Persistent state](../example/demos/storage.html)
 - Pass `storageKey` to `createApp` to load and save state in localStorage. The example increments or resets a counter and keeps its value after a reload.
 - If no saved state can be loaded, the app starts from `initialState`. Omit `storageKey` for memory-only state.
 - Command localStorage.removeItem('dot-js:example-todos'); can be used in devtools for clearing the persisted data for testing purposes
 
 #### Events example
 
-- See an example: [Events](example/demos/events.html)
+- See an example: [Events](../example/demos/events.html)
 - The example declares a `submit` handler on a form with `weave`. It prevents the browser's default submission, reads the input from the form and updates the displayed message with `setState`.
 - `createApp` sets up event delegation for `click` and `submit`; other events are attached directly. See the Events section above for handler details.
 
 
 #### Weaving components
-- See an example: [Weave a component](example/demos/todo-component.html)
+- See an example: [Weave a component](../example/demos/todo-component.html)
 - Weave helper accepts HTML tags for creating new Nodes and is suitable for most element creations and management with mid-level complexity.
 - weave also supports adding attributes, properties and handlers, and also appending children (single or nested arrays) to existing or new nodes.
 - Use $properties for DOM properties such as checked.
@@ -239,15 +239,15 @@ createApp({
 
 #### Stateful todo app
 
-- See an example: [Stateful todo app](example/demos/todo-app.html)
+- See an example: [Stateful todo app](../example/demos/todo-app.html)
 - Unlike the standalone component example, this app keeps todos in `createApp` state. Each row receives a todo and callbacks to toggle completion or delete it.
 - The callbacks use `map` and `filter` in state updater functions; the app then re-renders the list. Checkbox state is passed through `$properties.checked`.
 
 #### HTTP request example
 
-- See an example: [HTTP request](example/demos/HTTP-request-example.html)
+- See an example: [HTTP request](../example/demos/HTTP-request-example.html)
 - The example mounts a loading message, awaits a GET request for a random todo, then updates state to display the response status and todo text.
-- The import map resolves Axios from `node_modules`. The [random todo demo](example/demos/web-client-random-todo.html) also displays request errors.
+- The import map resolves Axios from `node_modules`. The [random todo demo](../example/demos/web-client-random-todo.html) also displays request errors.
 
 ```html
 <!DOCTYPE html>
@@ -293,13 +293,13 @@ createApp({
 ```
 
 #### Multiple views example
-- See an example: [Multiple views](example/demos/views.html)
+- See an example: [Multiple views](../example/demos/views.html)
 - Set up object with functions that allow switching between a todo list, an about page, and a summary calculated from the shared todo state.
 - Navigation buttons update `state.page`; the main view selects the corresponding function from the views object. This switches views through state rather than URL routing.
 - Best to keep object and functions and state data separate. It may be plausible to set nearly everything up in your createApp() in minimal cases, but generally this would give a poor readability and trouble future refactor attempts.
 
 #### Router example
-- See an example: [Router](example/demos/route.html)
+- See an example: [Router](../example/demos/route.html)
 - The example uses `createRouter` to keep the selected view ( ?page=${page} ) and todo filter ( ?filter=${filter} ) in URL parameters.
 - Navigation buttons update the app state and browser history, while the current URL is displayed on the page.
 
@@ -311,7 +311,7 @@ As the framework is intended for Client Side Rendered (CSR) Single Page Applicat
 - RAIL smooth 0-16ms, immediate 0-100ms, natural 100-1000ms, losing focus > 1000ms, frustrating > 10000ms  (https://web.dev/articles/rail#focus_on_the_user) and 
 - INP Good < 200ms, Needs Improvement 200-500ms, Poor > 500ms (https://web.dev/articles/optimize-inp)
 - CPU Throttling was done on Chrome devtools, simulating 1 vCPU (4x slowdown applied on a 4 core 2,6Ghz AMD Ryzen processor). This would bring the performance close to hardware still minimally filling Windows 10 versions that have not yet run out of scope.
-- The [performance benchmark](example/demos/performance_test.html) measures two operations.
+- The [performance benchmark](../example/demos/performance_test.html) measures two operations.
 - "Measure populate" - measure time between emtpy list and filled list, conditioned by screen refresh rate (two cycles at 60Hz minimally ~2x16.7ms=~33,4ms or slightly below, first waiting for frame checkpoint and then wait callbacks of the two next frames), starting and ending with refresh frame
 - "Measure full re-render" - measure full render (store update) after list is already visible (measure starts immediately at click and, not waitinf for frame update,)
 
