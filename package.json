@@ -4,5 +4,12 @@
   "workspaces": [
     "framework",
     "example"
-  ]
+  ],
+  "dependencies": {
+    "http-server": "^14.1.1"
+  },
+  "scripts": {
+    "serve-localhost": "http-server -a 127.0.0.1 -p 0 -o /example/ -c-1",
+    "serve-network": "http-server -a 0 -p 0 -o /example/ -c-1"
+  }
 }
