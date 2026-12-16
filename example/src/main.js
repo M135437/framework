@@ -175,20 +175,31 @@ function view(state, setState) {
     );
 
     async function fetchRandomTodo() {
-        try {
-            const fetchResult = await webRequest('GET', 'https://dummyjson.com/todos/random');
-         //   app.store.setState({ postResult.data.todo });
-            return fetchResult.data.todo;
-        } catch (error) {
-            console.error('Request failed:', error)
-
-        app.store.setState({ message: error})
+        const fetchResult = await webRequest('GET', 'https://dummyjson.com/todos/random');
+        const text = fetchResult.data?.todo;
+        if (typeof text !== 'string' || text.trim() === '') {
+            throw new Error('Random task response did not contain a task.');
         }
+        return text;
     }
 
     async function addRandomTodo() {
-    try {
-        const text = await fetchRandomTodo();
+        document.getElementById('random-task-status').textContent = '';
+
+        let text;
+        try {
+            text = await fetchRandomTodo();
+        } catch (error) {
+            console.error('Random todo fetch failed:', error);
+            document.getElementById('random-task-status').textContent = 'Could not fetch a random task. Try again.';
+            return;
+        }
+
+        const input = document.getElementById('task-input');
+        const draft = input?.value;
+        const selection = input && document.activeElement === input
+            ? [input.selectionStart, input.selectionEnd, input.selectionDirection]
+            : null;
 
         setState((current) => ({
             ...current,
@@ -198,10 +209,16 @@ function view(state, setState) {
                 { id: current.nextId, text, completed: false },
             ],
         }));
-    } catch (error) {
-        console.error('Random todo fetch failed:', error);
+
+        const replacementInput = document.getElementById('task-input');
+        if (draft === undefined || !replacementInput) return;
+
+        replacementInput.value = draft;
+        if (selection) {
+            replacementInput.focus();
+            replacementInput.setSelectionRange(...selection);
+        }
     }
-}
 
     const filter = taskFilters[state.page];
     const visibleTasks = filter.selectTasks(state.todos);
@@ -212,6 +229,7 @@ function view(state, setState) {
     return weave('section', { 'aria-labelledby': 'todo-title' },
         weave('h1', { id: 'todo-title' }, 'My TODOs'),
         addForm,
+        weave('div', { id: 'random-task-status', role: 'status' }),
         filters,
         taskList
     );
